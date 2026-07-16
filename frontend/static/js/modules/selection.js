@@ -21,6 +21,11 @@ function updateSelectionUI() {
   }
   const mapEl = document.getElementById('map');
   if (mapEl) mapEl.style.cursor = state.selectMode ? 'crosshair' : '';
+  // If the election overlay is active, disable its click capture while painting so
+  // clicks reach the base census layer; restore it when leaving paint mode.
+  if (typeof setElectionInteractive === 'function' && state.electionOverlay) {
+    setElectionInteractive(!state.selectMode);
+  }
 }
 
 function clearSelection() {

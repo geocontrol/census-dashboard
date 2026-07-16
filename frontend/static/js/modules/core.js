@@ -53,6 +53,7 @@ const state = {
   dissolveResult: null,
   adjacency: null,
   electionOverlay: null,
+  electionRenderer: null,
   electionData: null,
   electionMode: null,
   electionYear: null,

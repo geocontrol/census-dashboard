@@ -1,5 +1,13 @@
 function initMap() {
-  state.map = L.map('map', { center: [54.5, -3.0], zoom: 6, zoomControl: true, preferCanvas: true });
+  state.map = L.map('map', {
+    center: [54.5, -3.0], zoom: 6, zoomControl: true, preferCanvas: true,
+    // Smooth out trackpad scroll-zoom: allow fractional zoom levels and require
+    // more scroll distance per level so it eases instead of leaping between levels.
+    zoomSnap: 0.25,
+    zoomDelta: 0.5,
+    wheelPxPerZoomLevel: 120,
+    wheelDebounceTime: 60,
+  });
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19,
   }).addTo(state.map);
@@ -116,7 +124,7 @@ function onFeatureHover(e, feature) {
   if (hoverPopup) state.map.closePopup(hoverPopup);
   const selLabel = state.selectMode ? `<div style="font-size:10px;color:#00d2be;margin-top:6px">${isInSelection ? '⊖ Click to deselect' : '⊕ Click to select'}</div>` : '';
   const nationBadge = isScotlandFeature(feature) ? `<div style="font-size:9px;color:#8b97b5;margin-top:2px">${areaType} · Scotland</div>` : '';
-  hoverPopup = L.popup({ closeButton: false, offset: [0, -4] })
+  hoverPopup = L.popup({ closeButton: false, offset: [0, -4], autoPan: false })
     .setLatLng(e.latlng)
     .setContent(`<div class="lsoa-popup"><div class="lsoa-popup-name">${name}</div><div class="lsoa-popup-code">${code}</div>${nationBadge}<div class="lsoa-popup-value">${value !== undefined ? fmt(value) : 'No data'}</div><div class="lsoa-popup-unit">${dataset?.unit || ''}</div>${selLabel}</div>`)
     .openOn(state.map);

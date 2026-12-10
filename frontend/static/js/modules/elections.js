@@ -119,7 +119,7 @@ function _onElectionHover(e, feature) {
   }
 
   if (_electionHoverPopup) state.map.closePopup(_electionHoverPopup);
-  _electionHoverPopup = L.popup({ closeButton: false, offset: [0, -4] })
+  _electionHoverPopup = L.popup({ closeButton: false, offset: [0, -4], autoPan: false })
     .setLatLng(e.latlng)
     .setContent(
       `<div class="lsoa-popup">` +
@@ -323,9 +323,15 @@ async function loadElectionOverlay(mode, year) {
     state.map.createPane('electionPane').style.zIndex = '450';
   }
 
-  // Canvas renderer is essential for local elections (8,396 wards)
+  // Canvas renderer is essential for local elections (8,396 wards). Pin it to the
+  // election pane and keep a handle so removeElectionOverlay() can tear it down —
+  // otherwise the canvas is left covering the map and swallows every click.
   const useCanvas = mode === 'local';
-  const rendererOpts = useCanvas ? { renderer: L.canvas({ padding: 0.5 }) } : {};
+  let rendererOpts = {};
+  if (useCanvas) {
+    state.electionRenderer = L.canvas({ padding: 0.5, pane: 'electionPane' });
+    rendererOpts = { renderer: state.electionRenderer };
+  }
 
   state.electionOverlay = L.geoJSON(geojson, {
     ...rendererOpts,
@@ -339,6 +345,9 @@ async function loadElectionOverlay(mode, year) {
       });
     },
   }).addTo(state.map);
+
+  // In paint mode, let clicks fall through to the base census layer so selection still works.
+  setElectionInteractive(!state.selectMode);
 
   _updateMetricOptions(mode, geojson);
   renderElectionLegend();
@@ -366,9 +375,18 @@ function _updateMetricOptions(mode, geojson) {
   }
 }
 
+// Toggle whether the election pane captures mouse events. When off, clicks pass
+// through to the base census layer underneath (needed for paint selection).
+function setElectionInteractive(on) {
+  const pane = state.map.getPane('electionPane');
+  if (pane) pane.style.pointerEvents = on ? '' : 'none';
+}
+
 function removeElectionOverlay() {
   if (state.electionOverlay) { state.map.removeLayer(state.electionOverlay); state.electionOverlay = null; }
+  if (state.electionRenderer) { state.map.removeLayer(state.electionRenderer); state.electionRenderer = null; }
   if (_electionHoverPopup) { state.map.closePopup(_electionHoverPopup); _electionHoverPopup = null; }
+  setElectionInteractive(false);
   state.electionData = null;
   state.electionMode = null;
   state.electionYear = null;

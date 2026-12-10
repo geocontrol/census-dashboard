@@ -42,6 +42,8 @@ api/
     dataset_config.py
     datasets.py
     geometry.py
+  tools/
+    snapshot.py
 
 frontend/
   templates/
@@ -60,6 +62,7 @@ frontend/
 docs/
   codebase-explainer.md
   scotland-integration.md
+  data-snapshots.md
 ```
 
 **Running**
@@ -73,6 +76,12 @@ docker compose up --build
 Frontend:
 - `http://localhost:8080`
 
+A cold start fetches ~800 MB from six primary sources and takes tens of minutes.
+To skip that, point `CENSUS_SNAPSHOT_URL` at a published data snapshot and the
+container restores it at boot instead — see
+[docs/data-snapshots.md](docs/data-snapshots.md) for creating and publishing one.
+
 Useful docs:
-- [docs/codebase-explainer.md](/Users/marksimpkins/TPM/census-dashboard/docs/codebase-explainer.md)
-- [docs/scotland-integration.md](/Users/marksimpkins/TPM/census-dashboard/docs/scotland-integration.md)
+- [docs/codebase-explainer.md](docs/codebase-explainer.md)
+- [docs/scotland-integration.md](docs/scotland-integration.md)
+- [docs/data-snapshots.md](docs/data-snapshots.md)

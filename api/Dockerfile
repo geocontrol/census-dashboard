@@ -12,9 +12,13 @@ COPY scotland.py .
 COPY northern_ireland.py .
 COPY elections.py .
 COPY services/ ./services/
+COPY tools/ ./tools/
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
 
-RUN mkdir -p /app/data
+RUN mkdir -p /app/data /app/snapshots
 
 EXPOSE 8000
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+# entrypoint.sh restores CENSUS_SNAPSHOT_URL (if set) then execs uvicorn
+CMD ["./entrypoint.sh"]

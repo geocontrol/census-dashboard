@@ -1,0 +1,4 @@
+# Optional extras for tools/snapshot.py.
+# Only needed for s3:// sources or destinations — https:// (including presigned
+# S3 URLs) and file:// work with the base requirements alone.
+boto3>=1.34

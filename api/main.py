@@ -744,12 +744,18 @@ async def get_lad_list():
     if cache_key in data_cache:
         return data_cache[cache_key]
 
+    cache_file = DATA_DIR / "lad_list.json"
+    if cache_file.exists():
+        async with aiofiles.open(cache_file) as f:
+            result = json.loads(await f.read())
+        data_cache[cache_key] = result
+        return result
+
     result = await fetch_lad_list()
     result["lads"].extend(SCOTTISH_COUNCIL_AREAS)
     result["lads"].extend(NI_LOCAL_GOVERNMENT_DISTRICTS)
     result["lads"].sort(key=lambda item: item["name"])
 
-    cache_file = DATA_DIR / "lad_list.json"
     async with aiofiles.open(cache_file, "w") as f:
         await f.write(json.dumps(result))
     data_cache[cache_key] = result

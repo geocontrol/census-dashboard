@@ -25,3 +25,6 @@ Thumbs.db
 
 # Worktrees
 .worktrees/
+
+# Data snapshot archives (published to object storage, not to git)
+snapshots/

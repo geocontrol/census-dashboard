@@ -11,9 +11,19 @@ services:
     restart: unless-stopped
     volumes:
       - census-data:/app/data          # Persist downloaded census/boundary data
+      - ./snapshots:/app/snapshots     # Snapshot archives land here on the host
     environment:
       - PYTHONUNBUFFERED=1
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # Set to an https://, s3:// or file:// archive to restore a prebuilt data
+      # snapshot at boot instead of fetching from ONS/NRS/NISRA/Nomis.
+      # See docs/data-snapshots.md
+      - CENSUS_SNAPSHOT_URL=${CENSUS_SNAPSHOT_URL:-}
+      - CENSUS_SNAPSHOT_FORCE=${CENSUS_SNAPSHOT_FORCE:-}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-}
+      - AWS_ENDPOINT_URL=${AWS_ENDPOINT_URL:-}
     networks:
       - census-net
     healthcheck:

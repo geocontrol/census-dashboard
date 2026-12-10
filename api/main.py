@@ -725,12 +725,19 @@ async def get_lsoa_detail_ep(lsoa_code: str):
         data_cache[cache_key] = result
         return result
 
+    complete = True
     if lsoa_code.startswith("S01"):
         result = _build_scotland_detail(lsoa_code)
     elif lsoa_code.startswith("N20"):
         result = _build_ni_detail(lsoa_code)
     else:
-        result = await fetch_lsoa_detail(lsoa_code)
+        result, complete = await fetch_lsoa_detail(lsoa_code)
+
+    # Don't cache a result that a temporary Nomis failure left empty or
+    # partial: it would stick until the file was deleted by hand.
+    if not complete:
+        logger.warning(f"Detail for {lsoa_code} incomplete; not cached, will retry on next request")
+        return result
 
     async with aiofiles.open(cache_file, "w") as f:
         await f.write(json.dumps(result))

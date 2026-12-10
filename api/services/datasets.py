@@ -241,7 +241,14 @@ async def fetch_nomis_rate_components_for_codes(ds: dict, geography_codes: list[
 
 
 async def fetch_lsoa_detail(lsoa_code):
+    """Fetch one area's detail from Nomis.
+
+    Returns (detail, complete). complete is False when any dataset failed for
+    a reason that may be temporary (network error, timeout, 429 or 5xx), so the
+    caller should not cache the result.
+    """
     detail = {"lsoa_code": lsoa_code, "name": lsoa_code, "source": "ONS Census 2021 via Nomis", "categories": {}}
+    complete = True
     async with httpx.AsyncClient(timeout=30.0) as client:
         for dataset in DETAIL_DATASETS:
             try:
@@ -254,6 +261,9 @@ async def fetch_lsoa_detail(lsoa_code):
                 }
                 resp = await client.get(f"{NOMIS}/{dataset['nomis_id']}.data.csv", params=params, timeout=15.0)
                 if resp.status_code != 200:
+                    if resp.status_code == 429 or resp.status_code >= 500:
+                        complete = False
+                        logger.warning(f"Detail error {dataset['label']}/{lsoa_code}: HTTP {resp.status_code}")
                     continue
 
                 cat_data = {}
@@ -274,9 +284,10 @@ async def fetch_lsoa_detail(lsoa_code):
                 if cat_data:
                     detail["categories"][dataset["label"]] = cat_data
             except Exception as exc:
+                complete = False
                 logger.warning(f"Detail error {dataset['label']}/{lsoa_code}: {exc}")
 
-    return detail
+    return detail, complete
 
 
 def build_explorer_table(
